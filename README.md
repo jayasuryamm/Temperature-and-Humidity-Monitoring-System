@@ -56,8 +56,185 @@ A DHT11 or DHT22 sensor can be interfaced with a Raspberry Pi to obtain real-tim
 9. Otherwise, display a normal environmental condition message.
 10. Display the readings on the application screen.
 11. Stop.
+## PROGRAM
+
+### activity_main.xml
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="24dp"
+    android:background="#FFFFFF">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="TEMPERATURE AND HUMIDITY MONITOR"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:textColor="#000000"
+        android:gravity="center"
+        android:padding="20dp"/>
+
+    <EditText
+        android:id="@+id/etTemperature"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Enter Temperature"
+        android:textColor="#000000"
+        android:textColorHint="#666666"
+        android:inputType="numberDecimal|numberSigned"/>
+
+    <EditText
+        android:id="@+id/etHumidity"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Enter Humidity"
+        android:textColor="#000000"
+        android:textColorHint="#666666"
+        android:inputType="numberDecimal"/>
+
+    <Button
+        android:id="@+id/btnCheck"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:backgroundTint="#6750A4"
+        android:textColor="#FFFFFF"
+        android:text="CHECK READINGS"/>
+
+    <TextView
+        android:id="@+id/tvTemperature"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Temperature: -- °C"
+        android:textColor="#000000"
+        android:textSize="20sp"
+        android:padding="15dp"/>
+
+    <TextView
+        android:id="@+id/tvHumidity"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Humidity: -- %"
+        android:textColor="#000000"
+        android:textSize="20sp"
+        android:padding="15dp"/>
+
+    <TextView
+        android:id="@+id/tvStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="System Status: Waiting for input"
+        android:textColor="#000000"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:padding="15dp"/>
+
+</LinearLayout>
+```
+
+### MainActivity.java
+
+```java
+package com.example.oopsexp6;
+
+import android.app.Activity;
+import android.os.Bundle;
+import android.graphics.Color;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
+import android.widget.Toast;
+
+public class MainActivity extends Activity {
+
+    EditText etTemperature, etHumidity;
+    Button btnCheck;
+    TextView tvTemperature, tvHumidity, tvStatus;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        etTemperature = findViewById(R.id.etTemperature);
+        etHumidity = findViewById(R.id.etHumidity);
+
+        btnCheck = findViewById(R.id.btnCheck);
+
+        tvTemperature = findViewById(R.id.tvTemperature);
+        tvHumidity = findViewById(R.id.tvHumidity);
+        tvStatus = findViewById(R.id.tvStatus);
+
+        btnCheck.setOnClickListener(v -> checkReadings());
+    }
+
+    void checkReadings() {
+
+        String t = etTemperature.getText().toString().trim();
+        String h = etHumidity.getText().toString().trim();
+
+        if (t.isEmpty() || h.isEmpty()) {
+
+            Toast.makeText(this, "Enter both readings",
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        try {
+
+            double temperature = Double.parseDouble(t);
+            double humidity = Double.parseDouble(h);
+
+            if (temperature < -50 || temperature > 100 ||
+                    humidity < 0 || humidity > 100) {
+
+                Toast.makeText(this, "Invalid sensor readings",
+                        Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            tvTemperature.setText(
+                    "Temperature: " + temperature + " °C");
+
+            tvHumidity.setText(
+                    "Humidity: " + humidity + " %");
+
+            if (temperature > 35 || humidity > 70) {
+
+                tvStatus.setText(
+                        "WARNING: High Temperature or Humidity!");
+
+                tvStatus.setTextColor(Color.RED);
+
+            } else {
+
+                tvStatus.setText("System Status: NORMAL");
+
+                tvStatus.setTextColor(
+                        Color.parseColor("#008000"));
+            }
+
+        } catch (NumberFormatException e) {
+
+            Toast.makeText(this, "Invalid input",
+                    Toast.LENGTH_SHORT).show();
+        }
+    }
+}
+```
 
 ## 6. EXPECTED OUTPUT
+<img width="959" height="539" alt="image" src="https://github.com/user-attachments/assets/a8ed16c4-75cb-422d-8358-c2cd49eb93ce" />
+
 
 ## 7. APPLICATION FEATURES
 - User-friendly Android interface.
